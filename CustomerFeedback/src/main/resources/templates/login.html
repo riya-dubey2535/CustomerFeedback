@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body { font-family: Arial; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f0f0; }
+        .box { background: white; padding: 30px; border-radius: 5px; width: 300px; }
+        input { width: 100%; padding: 8px; margin: 10px 0; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Login</h2>
+        <div th:if="${param.registered}" class="success">Registered! Please login</div>
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+        <form method="post" action="/login">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+        <p style="text-align:center; margin-top:15px;"><a href="/register">Create Account</a></p>
+    </div>
+</body>
+</html>

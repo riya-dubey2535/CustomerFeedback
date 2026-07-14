@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+        
+        .header {
+            background: #333;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .section h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #007bff;
+            color: white;
+        }
+        
+        input[type="text"] {
+            padding: 5px;
+            width: 200px;
+            margin-right: 25px;
+        }
+        .action{
+			display: flex;
+		}
+        button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .btn-update {
+            background: #ffc107;
+            color: #333;
+			margin-right: 30px;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+			
+        }
+        
+        .alert {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 3px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        select, textarea {
+            padding: 8px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h3>Admin Dashboard</h3>
+        <div>
+			
+            Welcome, Admin <span th:text="${session.user.username}"></span>
+			<a href="/logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        
+        <!-- All Feedbacks Section -->
+        <div class="section">
+            <h3>All Feedbacks</h3>
+            
+            <div th:if="${param.updated}" class="alert alert-success">
+                ✓ Feedback updated!
+            </div>
+            <div th:if="${param.deleted}" class="alert alert-success">
+                ✓ Feedback deleted!
+            </div>
+			<div th:if="${param.feedbackAdded}" class="alert alert-success">
+			    ✓ Feedback Added by Admin !
+			</div>
+            
+            <table th:if="${not #lists.isEmpty(feedbacks)}">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Feedback</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="fb : ${feedbacks}">
+                        <td th:text="${fb.id}">1</td>
+                        <td th:text="${fb.user.username}">user</td>
+                        <td th:text="${fb.content}">Feedback
+                            
+                        </td>
+                        <td th:text="${fb.createdAt}">2024-01-01</td>
+                        <td class="action">
+							<form th:action="@{/admin/feedback/update/{id}(id=${fb.id})}" method="post">
+							                                <input type="text" name="content" th:value="${fb.content}" required>
+							                                <button type="submit" class="btn-update">Update</button>
+							                            </form>
+                            <form th:action="@{/admin/user/delete/{id}(id=${fb.user.id})}" method="post">
+                                <button type="submit" class="btn-delete" onclick="return confirm('Delete?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:if="${#lists.isEmpty(feedbacks)}" class="empty">
+                No feedbacks found.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Feedback</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+        
+        .header {
+            background: #333;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-add {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: Arial;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        
+        .existing-feedback {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            
+        }
+        
+        .existing-feedback h3 {
+            margin-bottom: 10px;
+            color: #007bff;
+        }
+        
+        .feedback-content {
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .info-box {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .submit-btn {
+            background: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .submit-btn:hover {
+            background: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h3>Feedback Management System</h3>
+        <div>
+            Welcome, <strong th:text="${session.user.username}"></strong>
+			<a href="/logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>Feedback Center</h2>
+            
+            <!-- Success Messages -->
+            <div th:if="${param.saved}" class="alert alert-success">
+                ✓ Your feedback has been added successfully!
+            </div>
+            <div th:if="${param.updated}" class="alert alert-success">
+                ✓ Your feedback has been updated successfully!
+            </div>
+            
+            <!-- Two Buttons -->
+            <div class="button-group">
+                <a href="/feedback/add" class="btn btn-add">Add Feedback</a>
+                <a href="/feedback/edit" class="btn btn-edit">Edit Feedback</a>
+            </div>
+            
+            <!-- Show Existing Feedback -->
+            <div th:if="${hasFeedback}" class="existing-feedback">
+                <h3>Your Current Feedback</h3>
+                <div class="feedback-content" th:text="${existingFeedback.content}"></div>
+            </div>
+            
+            <!-- Add Feedback Form -->
+            <div th:if="${showAddForm}">
+                <div class="info-box">
+                    <strong>Add New Feedback</strong>
+                </div>
+                <form method="post" action="/feedback/save">
+                    <div class="form-group">
+                        <label>Your Feedback:</label>
+                        <textarea name="content" rows="6" placeholder="Write your feedback here..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Submit Feedback</button>
+                </form>
+            </div>
+            
+            <!-- Edit Feedback Form -->
+            <div th:if="${showEditForm and hasFeedback}">
+                <div class="info-box">
+                    <strong>Edit Your Feedback</strong>
+                </div>
+                <form method="post" action="/feedback/update">
+                    <div class="form-group">
+                        <label>Edit Your Feedback:</label>
+                        <textarea name="content" rows="6" required th:text="${existingFeedback.content}"></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Update Feedback</button>
+                </form>
+            </div>
+            
+            
+            <div th:if="${showEditForm and not hasFeedback}">
+                <div class="info-box">
+                    <strong>No Feedback Found</strong><br>
+                    You haven't submitted any feedback yet. Please click "Add Feedback" to create one.
+                </div>
+            </div>
+            
+        
+            <div th:if="${not showAddForm and not showEditForm}">
+                <div class="info-box">
+                    <strong>Choose an action above</strong><br>
+                    Click "Add Feedback" to create new feedback or "Edit Feedback" to modify your existing feedback.
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
